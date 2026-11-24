@@ -60,6 +60,7 @@ import com.liferay.friendly.url.service.FriendlyURLEntryLocalService;
 import com.liferay.journal.service.JournalArticleLocalService;
 import com.liferay.journal.service.JournalArticleResourceLocalService;
 import com.liferay.journal.service.JournalFolderLocalService;
+import com.liferay.journal.util.JournalDefaultTemplateProvider;
 import com.liferay.layout.page.template.service.LayoutPageTemplateEntryLocalService;
 import com.liferay.layout.page.template.service.LayoutPageTemplateStructureLocalService;
 import com.liferay.layout.page.template.service.LayoutPageTemplateStructureRelLocalService;
@@ -324,7 +325,8 @@ public class CMSMigrationBackgroundTaskExecutor
 
 		JournalTemplateMigrator journalTemplateMigrator =
 			new JournalTemplateMigrator(
-				_ddmTemplateLocalService, infoItemReferenceMapper, _portal,
+				_ddmTemplateLocalService, infoItemReferenceMapper,
+				_journalDefaultTemplateProvider, _portal,
 				_templateEntryLocalService);
 
 		DisplayPageTemplateMigrator displayPageTemplateMigrator =
@@ -520,6 +522,9 @@ public class CMSMigrationBackgroundTaskExecutor
 	@Reference
 	private JournalArticleResourceLocalService
 		_journalArticleResourceLocalService;
+
+	@Reference
+	private JournalDefaultTemplateProvider _journalDefaultTemplateProvider;
 
 	@Reference
 	private JournalFolderLocalService _journalFolderLocalService;

@@ -16,6 +16,7 @@ import com.liferay.dynamic.data.mapping.model.DDMStructure;
 import com.liferay.dynamic.data.mapping.model.DDMTemplate;
 import com.liferay.dynamic.data.mapping.service.DDMTemplateLocalService;
 import com.liferay.journal.model.JournalArticle;
+import com.liferay.journal.util.JournalDefaultTemplateProvider;
 import com.liferay.object.model.ObjectDefinition;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
@@ -54,11 +55,13 @@ public class JournalTemplateMigrator {
 
 	public JournalTemplateMigrator(
 		DDMTemplateLocalService ddmTemplateLocalService,
-		InfoItemReferenceMapper infoItemReferenceMapper, Portal portal,
-		TemplateEntryLocalService templateEntryLocalService) {
+		InfoItemReferenceMapper infoItemReferenceMapper,
+		JournalDefaultTemplateProvider journalDefaultTemplateProvider,
+		Portal portal, TemplateEntryLocalService templateEntryLocalService) {
 
 		_ddmTemplateLocalService = ddmTemplateLocalService;
 		_infoItemReferenceMapper = infoItemReferenceMapper;
+		_journalDefaultTemplateProvider = journalDefaultTemplateProvider;
 		_portal = portal;
 		_templateEntryLocalService = templateEntryLocalService;
 	}
@@ -485,6 +488,8 @@ public class JournalTemplateMigrator {
 
 	private final DDMTemplateLocalService _ddmTemplateLocalService;
 	private final InfoItemReferenceMapper _infoItemReferenceMapper;
+	private final JournalDefaultTemplateProvider
+		_journalDefaultTemplateProvider;
 	private final Portal _portal;
 	private final TemplateEntryLocalService _templateEntryLocalService;
 
