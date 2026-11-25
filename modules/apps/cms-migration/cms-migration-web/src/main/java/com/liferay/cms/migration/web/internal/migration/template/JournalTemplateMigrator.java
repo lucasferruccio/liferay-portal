@@ -165,15 +165,13 @@ public class JournalTemplateMigrator {
 	}
 
 	private TemplateEntry _addOrUpdateTemplateEntry(
-			CMSMigrationContext cmsMigrationContext, DDMTemplate ddmTemplate,
-			String externalReferenceCode, ObjectDefinition objectDefinition,
-			String script)
+			CMSMigrationContext cmsMigrationContext,
+			Map<Locale, String> descriptionMap, String externalReferenceCode,
+			Boolean cacheable, String name, Map<Locale, String> nameMap,
+			ObjectDefinition objectDefinition, String script)
 		throws PortalException {
 
-		Map<Locale, String> nameMap = ddmTemplate.getNameMap();
-
-		LocalizedValuesUtil.putSiteDefaultValue(
-			nameMap, ddmTemplate.getName(LocaleUtil.getSiteDefault()));
+		LocalizedValuesUtil.putSiteDefaultValue(nameMap, name);
 
 		TemplateEntry templateEntry =
 			_templateEntryLocalService.
@@ -189,10 +187,9 @@ public class JournalTemplateMigrator {
 			_ddmTemplateLocalService.updateTemplate(
 				cmsMigrationContext.getUserId(),
 				infoDDMTemplate.getTemplateId(), infoDDMTemplate.getClassPK(),
-				nameMap, ddmTemplate.getDescriptionMap(),
+				nameMap, descriptionMap,
 				DDMTemplateConstants.TEMPLATE_TYPE_DISPLAY, StringPool.BLANK,
-				TemplateConstants.LANG_TYPE_FTL, script,
-				ddmTemplate.isCacheable(),
+				TemplateConstants.LANG_TYPE_FTL, script, cacheable,
 				cmsMigrationContext.getServiceContext());
 
 			return templateEntry;
@@ -204,7 +201,7 @@ public class JournalTemplateMigrator {
 		DDMTemplate infoDDMTemplate = _ddmTemplateLocalService.addTemplate(
 			externalReferenceCode, cmsMigrationContext.getUserId(),
 			cmsMigrationContext.getSourceGroupId(), templateEntryClassNameId, 0,
-			templateEntryClassNameId, nameMap, ddmTemplate.getDescriptionMap(),
+			templateEntryClassNameId, nameMap, descriptionMap,
 			DDMTemplateConstants.TEMPLATE_TYPE_DISPLAY, StringPool.BLANK,
 			TemplateConstants.LANG_TYPE_FTL, script,
 			cmsMigrationContext.getServiceContext());
@@ -328,10 +325,13 @@ public class JournalTemplateMigrator {
 		}
 
 		TemplateEntry templateEntry = _addOrUpdateTemplateEntry(
-			cmsMigrationContext, ddmTemplate,
+			cmsMigrationContext, ddmTemplate.getDescriptionMap(),
 			CMSMigrationConstants.EXTERNAL_REFERENCE_CODE_PREFIX_DDM_TEMPLATE +
 				ddmTemplate.getTemplateId(),
-			objectDefinition, getScript(ddmStructure, ddmTemplate));
+			ddmTemplate.isCacheable(),
+			ddmTemplate.getName(LocaleUtil.getSiteDefault()),
+			ddmTemplate.getNameMap(), objectDefinition,
+			getScript(ddmStructure, ddmTemplate));
 
 		cmsMigrationContext.addTemplateEntryId(
 			ddmStructure.getStructureId(), ddmTemplate.getTemplateKey(),
@@ -366,10 +366,12 @@ public class JournalTemplateMigrator {
 		}
 
 		TemplateEntry newTemplateEntry = _addOrUpdateTemplateEntry(
-			cmsMigrationContext, ddmTemplate,
+			cmsMigrationContext, ddmTemplate.getDescriptionMap(),
 			CMSMigrationConstants.EXTERNAL_REFERENCE_CODE_PREFIX_DDM_TEMPLATE +
 				ddmTemplate.getTemplateId(),
-			objectDefinition,
+			ddmTemplate.isCacheable(),
+			ddmTemplate.getName(LocaleUtil.getSiteDefault()),
+			ddmTemplate.getNameMap(), objectDefinition,
 			_getInformationTemplateScript(
 				cmsMigrationContext, ddmStructure, ddmTemplate,
 				objectDefinition));
