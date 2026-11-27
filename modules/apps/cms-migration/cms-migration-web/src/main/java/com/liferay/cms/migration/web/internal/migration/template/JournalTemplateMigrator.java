@@ -66,6 +66,60 @@ public class JournalTemplateMigrator {
 		_templateEntryLocalService = templateEntryLocalService;
 	}
 
+	public long getDefaultTemplateEntryId(
+		CMSMigrationContext cmsMigrationContext, DDMStructure ddmStructure) {
+
+		long ddmStructureId = ddmStructure.getStructureId();
+
+		long templateEntryId = cmsMigrationContext.getTemplateEntryId(
+			ddmStructureId, StringPool.BLANK);
+
+		if (templateEntryId > 0) {
+			return templateEntryId;
+		}
+
+		ObjectDefinition objectDefinition =
+			cmsMigrationContext.getObjectDefinition(
+				JournalArticle.class.getName(), ddmStructureId);
+
+		if (objectDefinition == null) {
+			return 0;
+		}
+
+		try {
+			String script = _getScript(
+				ddmStructure, 0, StringPool.BLANK, ddmStructure.getGroupId(),
+				_journalDefaultTemplateProvider.getScript(ddmStructureId));
+
+			TemplateEntry templateEntry = _addOrUpdateTemplateEntry(
+				cmsMigrationContext, Collections.emptyMap(),
+				CMSMigrationConstants.
+					EXTERNAL_REFERENCE_CODE_PREFIX_DEFAULT_DDM_TEMPLATE +
+						ddmStructureId,
+				_journalDefaultTemplateProvider.isCacheable(),
+				ddmStructure.getName(LocaleUtil.getSiteDefault()),
+				ddmStructure.getNameMap(), objectDefinition, script);
+
+			templateEntryId = templateEntry.getTemplateEntryId();
+
+			cmsMigrationContext.addTemplateEntryId(
+				ddmStructureId, StringPool.BLANK, templateEntryId);
+
+			return templateEntryId;
+		}
+		catch (Exception exception) {
+			cmsMigrationContext.getCMSMigrationReport(
+			).addError(
+				StringBundler.concat(
+					"Unable to migrate the default template of the structure ",
+					ddmStructure.getStructureKey(), ": ",
+					exception.getMessage())
+			);
+
+			return 0;
+		}
+	}
+
 	public String getScript(
 		DDMStructure ddmStructure, DDMTemplate ddmTemplate) {
 
