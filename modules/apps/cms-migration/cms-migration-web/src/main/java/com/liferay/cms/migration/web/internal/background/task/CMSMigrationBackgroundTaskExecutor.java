@@ -392,11 +392,12 @@ public class CMSMigrationBackgroundTaskExecutor
 				_assetEntryLocalService, _assetPublisherHelper,
 				assetQueryReferenceRewriter, _fragmentEntryLinkLocalService,
 				_groupLocalService, infoItemReferenceMapper,
-				_journalArticleLocalService, _jsonFactory, _layoutLocalService,
-				_portal, _portletPreferencesLocalService,
-				_repositoryLocalService, _resourceActions,
-				_resourceLocalService, _resourcePermissionLocalService,
-				_saxReader, widgetTemplateMigrator);
+				_journalArticleLocalService, journalTemplateMigrator,
+				_jsonFactory, _layoutLocalService, _portal,
+				_portletPreferencesLocalService, _repositoryLocalService,
+				_resourceActions, _resourceLocalService,
+				_resourcePermissionLocalService, _saxReader,
+				widgetTemplateMigrator);
 
 		SiteNavigationMenuItemReferenceRewriter
 			siteNavigationMenuItemReferenceRewriter =
