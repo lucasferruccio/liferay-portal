@@ -45,6 +45,7 @@ import com.liferay.journal.constants.JournalArticleConstants;
 import com.liferay.journal.constants.JournalContentPortletKeys;
 import com.liferay.journal.constants.JournalFolderConstants;
 import com.liferay.journal.model.JournalArticle;
+import com.liferay.journal.model.JournalArticleDisplay;
 import com.liferay.journal.service.JournalArticleLocalService;
 import com.liferay.journal.test.util.JournalTestUtil;
 import com.liferay.layout.constants.LayoutTypeSettingsConstants;
@@ -150,6 +151,7 @@ import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ArrayUtil;
+import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
@@ -3988,6 +3990,98 @@ public class CMSMigrationBackgroundTaskExecutorTest {
 		_assertPortletPermissions(
 			guestRole, true, defaultPermissionsLayout,
 			defaultPermissionsPortletId, siteMemberRole, true);
+	}
+
+	@Test
+	public void testExecuteWithRewritePagesAndWebContentWithoutTemplate()
+		throws Exception {
+
+		DDMForm ddmForm = DDMFormTestUtil.createDDMForm("name", "text");
+
+		ddmForm.addDDMFormField(
+			DDMFormTestUtil.createDDMFormField(
+				"numeric", "numeric", DDMFormFieldTypeConstants.NUMERIC,
+				"double", false, false, false));
+
+		DDMStructure ddmStructure = DDMStructureTestUtil.addStructure(
+			_group.getGroupId(), JournalArticle.class.getName(), ddmForm);
+
+		JournalArticle journalArticle =
+			JournalTestUtil.addArticleWithXMLContent(
+				_group.getGroupId(),
+				StringBundler.concat(
+					"<root available-locales=\"en_US\" ",
+					"default-locale=\"en_US\">",
+					_getDynamicElement(
+						RandomTestUtil.randomString(), "name",
+						DDMFormFieldTypeConstants.TEXT),
+					_getDynamicElement(
+						RandomTestUtil.randomString(), "text",
+						DDMFormFieldTypeConstants.TEXT),
+					_getDynamicElement(
+						"42", "numeric", DDMFormFieldTypeConstants.NUMERIC),
+					"</root>"),
+				ddmStructure.getStructureKey(), null);
+
+		Assert.assertTrue(Validator.isNull(journalArticle.getDDMTemplateKey()));
+
+		Layout layout = LayoutTestUtil.addTypePortletLayout(_group);
+
+		MockHttpServletRequest mockHttpServletRequest =
+			_getMockHttpServletRequest(layout);
+
+		ThemeDisplay themeDisplay =
+			(ThemeDisplay)mockHttpServletRequest.getAttribute(
+				WebKeys.THEME_DISPLAY);
+
+		themeDisplay.setResponse(new MockHttpServletResponse());
+
+		JournalArticleDisplay journalArticleDisplay =
+			_journalArticleLocalService.getArticleDisplay(
+				journalArticle, null, Constants.VIEW,
+				LocaleUtil.toLanguageId(LocaleUtil.US), 1, null, themeDisplay);
+
+		String portletId = _addJournalContentPortlet(layout, journalArticle);
+
+		_assertSuccessful(_execute(_group.getGroupId(), true));
+
+		ObjectEntry objectEntry = _getObjectEntry(journalArticle);
+
+		ObjectDefinition objectDefinition =
+			_objectDefinitionLocalService.getObjectDefinition(
+				objectEntry.getObjectDefinitionId());
+
+		TemplateEntry templateEntry =
+			_templateEntryLocalService.getTemplateEntryByExternalReferenceCode(
+				"CMS_MIGRATION_DEFAULT_DDM_TEMPLATE_" +
+					ddmStructure.getStructureId(),
+				_group.getGroupId());
+
+		Assert.assertEquals(
+			objectDefinition.getClassName(),
+			templateEntry.getInfoItemClassName());
+
+		PortletPreferences portletPreferences =
+			_portletPreferencesLocalService.getPreferences(
+				layout.getCompanyId(), PortletKeys.PREFS_OWNER_ID_DEFAULT,
+				PortletKeys.PREFS_OWNER_TYPE_LAYOUT, layout.getPlid(),
+				PortletIdCodec.encode(
+					_CMS_CONTENT_DISPLAY_PORTLET_NAME,
+					PortletIdCodec.decodeInstanceId(portletId)));
+
+		Assert.assertEquals(
+			String.valueOf(templateEntry.getTemplateEntryId()),
+			portletPreferences.getValue("templateEntryId", StringPool.BLANK));
+
+		String content = _render(
+			"CMS_MIGRATION_DEFAULT_DDM_TEMPLATE_" +
+				ddmStructure.getStructureId(),
+			objectEntry);
+
+		Assert.assertEquals(
+			"<div class=\"journal-content-article\">" +
+				journalArticleDisplay.getContent() + "</div>",
+			content);
 	}
 
 	@Test
