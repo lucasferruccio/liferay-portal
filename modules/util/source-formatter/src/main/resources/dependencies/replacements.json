@@ -6490,6 +6490,14 @@
 	},
 	{
 		"classNames": [
+			"CPDefinitionVirtualSetting"
+		],
+		"from": "getFileEntryId",
+		"hasMessage": true,
+		"issueKey": "LPD-102094"
+	},
+	{
+		"classNames": [
 			"CommerceOrderHttpHelper"
 		],
 		"from": "getCommerceCartPortletURL(HttpServletRequest paramName)",
